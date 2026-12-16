@@ -7,6 +7,7 @@ Desc: 数据落盘测试：save_data 把完整数据写成 CSV，供 AKQuant 等
 
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pandas as pd
@@ -80,21 +81,59 @@ def test_save_csv_does_not_rewrite_identical_content(tmp_path):
     assert path.stat().st_mtime_ns != before
 
 
-def test_save_csv_prunes_old_csv_files_only(tmp_path):
-    directory = tmp_path / "data"
+def test_save_csv_preserves_unrelated_files(tmp_path):
+    env = _env(tmp_path)
+    directory = storage.data_dir(env)
     directory.mkdir()
-    old_csv, fresh_csv, other = (
-        directory / "old.csv",
-        directory / "fresh.csv",
-        directory / "notes.txt",
-    )
-    for file in (old_csv, fresh_csv, other):
-        file.write_text("x", encoding="utf-8")
-    long_ago = time.time() - (storage.RETENTION_DAYS + 1) * 86400
-    os.utime(old_csv, (long_ago, long_ago))
-    os.utime(other, (long_ago, long_ago))
-    storage.save_csv("aktools_fake", {}, DF, _env(tmp_path))
-    assert not old_csv.exists()
-    assert fresh_csv.exists()
-    # 只清理本模块生成的 .csv，用户放在目录里的其他文件不动
-    assert other.exists()
+    name = storage.file_name("aktools_fake", {})
+    files = [
+        directory / "notes.csv",
+        directory / storage.file_name("other", {}),
+        directory / (name + ".aktools"),
+        directory / (name + ".tmp"),
+    ]
+    for path in files:
+        path.write_bytes(b"private")
+        os.utime(path, (1, 1))
+
+    storage.save_csv("aktools_fake", {}, DF, env)
+    for path in files:
+        assert path.read_bytes() == b"private"
+
+
+def test_save_csv_preserves_pending_update(tmp_path, monkeypatch):
+    # 旧文件即将被替换时，另一请求不能将其清理，读者应始终能看到完整文件。
+    env = _env(tmp_path)
+    target, _ = storage.save_csv("old", {}, DF, env)
+    os.utime(target, (1, 1))
+    before = target.read_bytes()
+    replace = os.replace
+
+    def interleave(src, dst):
+        if dst == target:
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                pool.submit(storage.save_csv, "other", {}, DF, env).result(timeout=10)
+            assert target.read_bytes() == before
+        replace(src, dst)
+
+    monkeypatch.setattr(os, "replace", interleave)
+    storage.save_csv("old", {}, DF.assign(open=[1.0, 2.0]), env)
+    assert pd.read_csv(target)["open"].tolist() == [1.0, 2.0]
+
+
+def test_save_csv_concurrent_writers_use_separate_files(tmp_path, monkeypatch):
+    env = _env(tmp_path)
+    replace = os.replace
+    pending = []
+
+    def interleave(src, dst):
+        pending.append(src)
+        if len(pending) == 1:
+            storage.save_csv("same", {}, DF.assign(open=[1.0, 2.0]), env)
+        replace(src, dst)
+
+    monkeypatch.setattr(os, "replace", interleave)
+    path, _ = storage.save_csv("same", {}, DF, env)
+    assert len(set(pending)) == 2
+    assert pd.read_csv(path)["open"].tolist() == DF["open"].tolist()
+    assert not list(path.parent.glob("*.tmp"))

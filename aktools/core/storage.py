@@ -10,15 +10,13 @@ AKQuant 的 MCP 服务约定读取同一个目录，两边通过环境变量 AKT
 import hashlib
 import json
 import os
-import time
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Dict, Mapping, Optional, Tuple
 
 import pandas as pd
 
 DATA_DIR_ENV = "AKTOOLS_DATA_DIR"
-# 数据目录中的文件保留的天数；每次保存时顺带清理更早的文件，避免长期使用后越积越多
-RETENTION_DAYS = 7
 
 
 def data_dir(env: Optional[Mapping[str, str]] = None) -> Path:
@@ -46,18 +44,6 @@ def file_name(name: str, params: Dict[str, str]) -> str:
     """
     raw = json.dumps(sorted(params.items()), ensure_ascii=False)
     return f"{name}-{hashlib.sha1(raw.encode('utf-8')).hexdigest()[:10]}.csv"
-
-
-def _prune(directory: Path, keep: Path, now: float) -> None:
-    """删除数据目录中超过保留天数的 CSV 文件；只处理本模块生成的 .csv，不动其他文件"""
-    deadline = now - RETENTION_DAYS * 86400
-    for path in directory.glob("*.csv"):
-        try:
-            if path != keep and path.is_file() and path.stat().st_mtime < deadline:
-                path.unlink()
-        except OSError:
-            # 文件正被其他程序占用或已被删除，留到下次清理
-            continue
 
 
 def save_csv(
@@ -89,8 +75,9 @@ def save_csv(
     content = df.to_csv(index=False, lineterminator="\n").encode("utf-8")
     written = not (target.is_file() and target.read_bytes() == content)
     if written:
-        temporary = target.with_name(target.name + ".tmp")
-        temporary.write_bytes(content)
-        os.replace(temporary, target)
-    _prune(directory, target, time.time())
+        # 并发保存同一请求时，各自写入独立的临时文件，只清理本次写入的临时文件。
+        with TemporaryDirectory(dir=directory) as tmp:
+            temporary = Path(tmp) / "data.tmp"
+            temporary.write_bytes(content)
+            os.replace(temporary, target)
     return target, written
