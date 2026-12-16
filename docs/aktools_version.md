@@ -10,6 +10,14 @@ AKTools 只负责把 HTTP 请求转发给 AKShare，数据接口的新增与变�
 
 ## 更新记录
 
+0.1.14: fix: stop deleting old files in the data directory
+
+**行为变化：save_data 不再自动删除数据目录中的旧文件，需要你自行清理。** 0.1.12 与 0.1.13 每次保存时会删掉目录里所有超过 7 天的 CSV；当 `AKTOOLS_DATA_DIR` 指向你自己的目录（例如 AKQuant 的项目目录）时，会误删你自己的文件。
+
+1. 取消 save_data 的自动清理：共享目录中无法只凭文件名和修改时间判断文件归属，删除前再检查也无法保证随后删掉的是同一个文件。数据目录中的旧文件请手动清理
+2. 同一请求的并发保存改为各自写入独立的临时文件后再原子替换，两个进程同时保存同一份数据时不会互相覆盖
+3. 感谢 @Caesar0121 报告并修复（#255）
+
 0.1.13: fix: bring the save_data usage note in line with AKQuant 0.3.91
 
 1. save_data 返回的 usage 说明与 AKQuant 0.3.90、0.3.91 的行为对齐：漏传 symbol 时 AKQuant 会报错（此前写的是“会把文件名当作标的名”）；东方财富行情接口的中文列名 AKQuant 也能识别，不再只提新浪财经、腾讯的接口，并提示成交量单位以各列说明为准、AKQuant 不做换算
