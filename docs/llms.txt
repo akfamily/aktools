@@ -104,8 +104,9 @@ program (e.g. AKQuant) or for tables over 1000 rows; use `get_data` to just
 look at data. Files go to `~/.aktools/data` or the directory in the
 `AKTOOLS_DATA_DIR` environment variable; the caller cannot choose a path.
 The file name is derived from the interface and parameters, identical
-content is not rewritten, CSV files older than 7 days are pruned, and the
-encoding is UTF-8 without a BOM. It is not annotated read-only, so clients
+content is not rewritten, nothing in the directory is deleted
+automatically (clean up old files yourself), and the encoding is UTF-8
+without a BOM. It is not annotated read-only, so clients
 usually ask for confirmation. It is not offered over HTTP, where `get_data`
 returns `csv_url` instead.
 
