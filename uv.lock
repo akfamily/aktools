@@ -15,7 +15,7 @@ resolution-markers = [
 
 [[package]]
 name = "akshare"
-version = "1.20.77"
+version = "1.20.88"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "beautifulsoup4" },
@@ -30,9 +30,9 @@ dependencies = [
     { name = "urllib3" },
     { name = "xlrd" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6e/c6/10a90c3ead380a36fa079cd8704260bc75b02e6af95bc9cb8863963b0fb8/akshare-1.20.77.tar.gz", hash = "sha256:1dc4fe782bd96c8eb83291649894237af2d98764e54953842b00096e4e3b90e9", size = 1010061, upload-time = "2026-12-11T15:09:59.627Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4f/ad/79227b399c99469c40728e19ce4c98b5115b2d32b16d6a5dd3a00174baf5/akshare-1.20.88.tar.gz", hash = "sha256:50b436d9ad4eb512bb70170b3dfdb5cea218a02c1d16614332c3d7bff75e5d4a", size = 1026747, upload-time = "2026-12-21T10:30:10.551Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/88/4d/44370145e0d8f945e41b6a4e55a78075915aa9e06605ce71d94e7f279a09/akshare-1.20.77-py3-none-any.whl", hash = "sha256:9f6777309070218aefba8455803c87d5e06f5755778bedb4351c946e44785850", size = 1155804, upload-time = "2026-12-11T15:09:57.654Z" },
+    { url = "https://files.pythonhosted.org/packages/35/9c/37e6db2c080a394ccf8a0c70be578dbc724642bbe3625357ac181e2c0560/akshare-1.20.88-py3-none-any.whl", hash = "sha256:50661583515e30b179afcedf14c5a1aae6057c9275ce251c91a714c3d5f639f0", size = 1166624, upload-time = "2026-12-21T10:30:08.447Z" },
 ]
 
 [[package]]
