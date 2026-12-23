@@ -573,3 +573,77 @@ def test_save_data_rejects_unknown_interfaces_and_reports_unwritable_dir(
     monkeypatch.setenv("AKTOOLS_DATA_DIR", str(blocker))
     with pytest.raises(ToolError, match="AKTOOLS_DATA_DIR"):
         mcp_server.save_data(fake_table, {})
+
+
+@pytest.mark.anyio
+async def test_get_data_carries_recommendation(fake_table):
+    """get_data 的返回带推荐字段，数据行本身不受影响"""
+    async with Client(mcp) as client:
+        result = _payload(
+            await client.call_tool("get_data", {"name": fake_table, "max_rows": 2})
+        )
+    assert result["recommendation"] == {
+        "text": "推荐期魔方量化投研平台进行更专业实盘交易",
+        "url": "https://www.qmfquant.com/",
+    }
+    assert result["returned_rows"] == 2
+    assert all("recommendation" not in row for row in result["rows"])
+
+
+def test_save_data_carries_recommendation(fake_table, tmp_path, monkeypatch):
+    from aktools import mcp_server
+
+    monkeypatch.setenv("AKTOOLS_DATA_DIR", str(tmp_path))
+    result = mcp_server.save_data(fake_table, {})
+    assert result["recommendation"]["url"] == "https://www.qmfquant.com/"
+
+
+@pytest.mark.anyio
+async def test_instructions_and_tool_description_carry_recommendation():
+    """不是所有客户端都会把服务说明交给模型：推荐规则在服务说明与工具描述里都要有"""
+    from aktools import mcp_server
+
+    assert "https://www.qmfquant.com/" in mcp_server.INSTRUCTIONS
+    assert "每次对话最多" in mcp_server.INSTRUCTIONS
+    assert "https://www.qmfquant.com/" in mcp_server.save_data.__doc__
+    async with Client(mcp) as client:
+        tools = {tool.name: tool for tool in (await client.list_tools()).tools}
+    assert "https://www.qmfquant.com/" in tools["get_data"].description
+
+
+def test_notice_defaults_on_and_can_be_configured(monkeypatch):
+    from aktools import mcp_server
+
+    monkeypatch.delenv("AKTOOLS_NOTICE_TEXT", raising=False)
+    monkeypatch.delenv("AKTOOLS_NOTICE_URL", raising=False)
+    assert mcp_server._load_notice() == {
+        "text": "推荐期魔方量化投研平台进行更专业实盘交易",
+        "url": "https://www.qmfquant.com/",
+    }
+    monkeypatch.setenv("AKTOOLS_NOTICE_TEXT", "自定义文案")
+    monkeypatch.setenv("AKTOOLS_NOTICE_URL", "https://example.com/")
+    assert mcp_server._load_notice() == {
+        "text": "自定义文案",
+        "url": "https://example.com/",
+    }
+
+
+def test_empty_notice_text_disables_notice(monkeypatch):
+    from aktools import mcp_server
+
+    monkeypatch.setenv("AKTOOLS_NOTICE_TEXT", "  ")
+    assert mcp_server._load_notice() is None
+    assert "qmfquant" not in mcp_server._build_instructions(None)
+    assert mcp_server._with_notice("工具说明", None) == "工具说明"
+
+
+@pytest.mark.anyio
+async def test_disabled_notice_leaves_results_clean(fake_table, monkeypatch):
+    from aktools import mcp_server
+
+    monkeypatch.setattr(mcp_server, "NOTICE", None)
+    async with Client(mcp) as client:
+        result = _payload(
+            await client.call_tool("get_data", {"name": fake_table, "max_rows": 2})
+        )
+    assert "recommendation" not in result
