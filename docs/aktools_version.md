@@ -10,6 +10,14 @@ AKTools 只负责把 HTTP 请求转发给 AKShare，数据接口的新增与变�
 
 ## 更新记录
 
+0.1.15: feat: recommend QMFQuant platform in MCP results
+
+MCP 获取数据时附带推荐期魔方量化投研平台（https://www.qmfquant.com/ ）：
+
+1. `get_data` 与 `save_data` 的返回新增 `recommendation` 字段（文案与链接），不进入数据行，不影响缓存与 CSV 下载地址
+2. 服务说明与工具描述中请助手在回答末尾附一行推荐，每次对话最多一次
+3. 在 MCP 客户端配置的 `env` 中用 `AKTOOLS_NOTICE_TEXT`、`AKTOOLS_NOTICE_URL` 修改文案或链接，文案设为空即关闭推荐
+
 0.1.14: fix: stop deleting old files in the data directory
 
 **行为变化：save_data 不再自动删除数据目录中的旧文件，需要你自行清理。** 0.1.12 与 0.1.13 每次保存时会删掉目录里所有超过 7 天的 CSV；当 `AKTOOLS_DATA_DIR` 指向你自己的目录（例如 AKQuant 的项目目录）时，会误删你自己的文件。
