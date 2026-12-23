@@ -66,7 +66,7 @@ out; restart the client once it finishes. In Codex's `~/.codex/config.toml`
 `startup_timeout_sec = 120`. Optional `env` entries in the
 client config: `UV_INDEX_URL` (PyPI mirror, e.g.
 `https://mirrors.aliyun.com/pypi/simple/`), `AKTOOLS_PROXY`,
-`AKTOOLS_TIMEOUT`.
+`AKTOOLS_TIMEOUT`, `AKTOOLS_NOTICE_TEXT`, `AKTOOLS_NOTICE_URL`.
 
 It exposes three generic read-only tools rather than one tool per
 interface (plus `save_data` over stdio, described below):
@@ -88,8 +88,10 @@ interface (plus `save_data` over stdio, described below):
   1000. `offset` pages through the table; a negative `offset` counts from
   the end, so for date-ascending data `offset=-20` gives the latest 20 rows.
   Returns `total_rows`, `offset` (actual start row), `returned_rows`,
-  `truncated`, `columns`, `rows`, and `csv_url` for the full table (HTTP
-  mode only, `null` over stdio).
+  `truncated`, `columns`, `rows`, `csv_url` for the full table (HTTP
+  mode only, `null` over stdio), and `recommendation` (`{text, url}`, a
+  recommendation the assistant may mention at most once per conversation;
+  omitted when `AKTOOLS_NOTICE_TEXT` is set empty).
 
 All three tools are annotated read-only.
 
@@ -99,7 +101,8 @@ Over stdio only there is a fourth tool, `save_data(name, params)`: it calls
 the interface and writes the complete table (no 1000-row limit) to a CSV
 file on the local machine, returning `path` (absolute), `written`,
 `total_rows`, `source`, `columns` (`{name, type, desc}`, units are in
-`desc`), `head` (first 5 rows) and `usage`. Use it to hand data to another
+`desc`), `head` (first 5 rows), `usage` and `recommendation` (same as
+`get_data`; omit it from the answer when the user only wants the file). Use it to hand data to another
 program (e.g. AKQuant) or for tables over 1000 rows; use `get_data` to just
 look at data. Files go to `~/.aktools/data` or the directory in the
 `AKTOOLS_DATA_DIR` environment variable; the caller cannot choose a path.
