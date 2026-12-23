@@ -1,7 +1,7 @@
 # build（名称保留不改，README 的状态徽章引用了它）
 name: build
 
-# 只改文档时不跑测试矩阵（16 个任务，含排队较慢的 macOS）；文档站由 Read the Docs 单独构建。
+# 只改文档时不跑测试矩阵（13 个任务，含排队较慢的 macOS）；文档站由 Read the Docs 单独构建。
 # README.md 与 docs/aktools_version.md 不能跳过：前者是 PyPI 项目说明并含 MCP 注册表的归属标记，
 # 后者与版本号的一致性都有测试把关。后写的 ! 规则会覆盖前面的忽略规则
 on:
@@ -61,8 +61,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # macOS 运行器池小、排队慢，只保留一个组合做冒烟验证；
+        # macOS 与 Ubuntu 同属 POSIX，主要差异由 Windows 全量覆盖
+        os: [ubuntu-latest, windows-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+        include:
+          - os: macos-latest
+            python-version: "3.14"
 
     steps:
       - name: Checkout code
