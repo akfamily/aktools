@@ -21,7 +21,7 @@
 [AKTools](https://github.com/akfamily/aktools) 把开源财经数据接口库 [AKShare](https://github.com/akfamily/akshare) 的近千个接口变成两种开箱即用的服务：
 
 - **HTTP API**：一行命令启动服务，C/C++、Java、Go、Rust、JavaScript、R、MATLAB、Stata、Excel 等任何编程语言或软件都能通过网址获取数据。
-- **MCP 服务**：在 WorkBuddy、Codex、Cursor、Claude 等 AI 助手中直接用自然语言提问，助手会自己查找接口、填写参数并取回数据。
+- **MCP 服务**：在 WorkBuddy、Cherry Studio、Trae、CodeBuddy、通义灵码、Codex、Cursor、Claude 等 AI 助手中直接用自然语言提问，助手会自己查找接口、填写参数并取回数据。
 
 两种方式背后是同一套接口目录、缓存和错误处理，按需选用即可。
 

@@ -10,7 +10,8 @@ U.S. stocks, funds, futures, options, bonds, forex, macroeconomics, ...),
 each returning a `pandas.DataFrame`. AKTools, maintained by the same team,
 turns every one of those interfaces into:
 
-- an MCP server, so WorkBuddy, Codex, Cursor, Claude Code, Claude Desktop
+- an MCP server, so WorkBuddy, Cherry Studio, Trae, CodeBuddy, 通义灵码,
+  Codex, Cursor, Claude Code, Claude Desktop
   and other MCP clients can search for and call AKShare interfaces from a natural-language
   question;
 - an HTTP API, `GET /api/public/<interface_name>?<param>=<value>`, returning
@@ -40,7 +41,8 @@ codex mcp add aktools -- uvx --from aktools aktools-mcp
 claude mcp add aktools -- uvx --from aktools aktools-mcp
 ```
 
-WorkBuddy, Cursor, Claude Desktop and other clients
+WorkBuddy, Cherry Studio, Trae, CodeBuddy, 通义灵码, Cursor, Claude Desktop
+and other clients
 (`~/.workbuddy/mcp.json`, `.cursor/mcp.json`, `claude_desktop_config.json`,
 ...):
 

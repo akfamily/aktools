@@ -19,7 +19,7 @@
 [AKTools](https://github.com/akfamily/aktools) turns the nearly one thousand interfaces of [AKShare](https://github.com/akfamily/akshare), an open-source financial data library, into two ready-to-use services:
 
 - **HTTP API**: start a server with one command, then fetch data by URL from C/C++, Java, Go, Rust, JavaScript, R, MATLAB, Stata, Excel or anything else that can send an HTTP request.
-- **MCP server**: ask in natural language inside WorkBuddy, Codex, Cursor, Claude and other AI assistants; the assistant finds the interface, fills in the parameters and fetches the data itself.
+- **MCP server**: ask in natural language inside WorkBuddy, Cherry Studio, Trae, CodeBuddy, Codex, Cursor, Claude and other AI assistants; the assistant finds the interface, fills in the parameters and fetches the data itself.
 
 Both share the same interface catalog, cache and error handling, so use whichever fits.
 
@@ -137,7 +137,7 @@ On first start `uvx` downloads AKShare and its dependencies (about 150 MB), whic
 
 ## Features
 
-- **Two ways in**: the same data is available over the HTTP API and, in natural language, in WorkBuddy, Codex, Cursor, Claude and other AI assistants
+- **Two ways in**: the same data is available over the HTTP API and, in natural language, in WorkBuddy, Cherry Studio, Trae, CodeBuddy, Codex, Cursor, Claude and other AI assistants
 - **Zero configuration**: `python -m aktools` starts the server, with no code to write
 - **Every interface covered**: each AKShare data interface is available at `/api/public/<interface name>`; when AKShare adds one, upgrading is enough
 - **Any language**: responses are standard JSON, usable from anything that can send an HTTP request
